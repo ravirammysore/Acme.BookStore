@@ -15,6 +15,8 @@ namespace Acme.BookStore.Books;
 
 [Authorize(BookStorePermissions.Books.Default)]
 //rkr: suppose if book was a simple entity with no reference to author, we just leave the crud BookAppService as it is, that is by just deriving it from its parent which wil be providing basic crud capabilities
+
+//rkr: If we override only some of the methods of the CrudAppService, then the remaining methods will be used from the CrudAppService.
 public class BookAppService :
     CrudAppService<
         Book, //The Book entity
