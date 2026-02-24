@@ -12,15 +12,14 @@ public class BookStoreDbContextFactory : IDesignTimeDbContextFactory<BookStoreDb
 {
     public BookStoreDbContext CreateDbContext(string[] args)
     {
-        // https://www.npgsql.org/efcore/release-notes/6.0.html#opting-out-of-the-new-timestamp-mapping-logic
-        AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+        // No longer needed for SQL Server
         
         var configuration = BuildConfiguration();
         
         BookStoreEfCoreEntityExtensionMappings.Configure();
 
         var builder = new DbContextOptionsBuilder<BookStoreDbContext>()
-            .UseNpgsql(configuration.GetConnectionString("Default"));
+            .UseSqlServer(configuration.GetConnectionString("Default"));
         
         return new BookStoreDbContext(builder.Options);
     }
