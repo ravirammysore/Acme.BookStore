@@ -39,6 +39,7 @@ public class BookAppService :
         DeletePolicyName = BookStorePermissions.Books.Delete;
     }
 
+    //rkr: we are overriding the GetAsync and GetListAsync methods of the CrudAppService because we need to include the author name in the book dto, and for that we need to join the books and authors tables. If we don't override these methods, we will not be able to include the author name in the book dto.
     public override async Task<BookDto> GetAsync(Guid id)
     {
         //Get the IQueryable<Book> from the repository
