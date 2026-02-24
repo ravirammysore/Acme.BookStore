@@ -9,6 +9,14 @@
 @using Microsoft.Extensions.Localization
 @using Volo.Abp.AspNetCore.Components.Web
 @inject AbpBlazorMessageLocalizerHelper<BookStoreResource> LH
+
+
+@*rkr: AbpCrudPageBase makes it easy to wire up the grid to List entities and create or update them
+At the bottom if you see code section, you will not find any code related to listing, creating or updating entities. This is because AbpCrudPageBase already has implemented those for you. 
+
+You will also not see calls to the app service in the code section, this is because AbpCrudPageBase calls the app service methods for you. You just need to specify which app service and which DTOs it will use by providing them as generic type parameters to the AbpCrudPageBase class. In this example, we specified IBookAppService as the app service, BookDto as the DTO for listing entities, CreateUpdateBookDto as the DTO for creating or updating entities, Guid as the type of the primary key of the entity and PagedAndSortedResultRequestDto as the DTO for paging and sorting when listing entities!!!
+*@
+
 @inherits AbpCrudPageBase<IBookAppService, BookDto, Guid, PagedAndSortedResultRequestDto, CreateUpdateBookDto>
 
 <Card>
@@ -166,6 +174,7 @@
                         <Field>
                             <FieldLabel>@L["Author"]</FieldLabel>
                             <Select TValue="Guid" @bind-SelectedValue="@EditingEntity.AuthorId">
+                                @* rkr: populating the drop down *@
                                 @foreach (var author in authorList)
                                 {
                                     <SelectItem TValue="Guid" Value="@author.Id">
@@ -225,15 +234,21 @@
     {
         LocalizationResource = typeof(BookStoreResource);
 
+        //rkr: even these properties are already defined in the base class, we need to set their values in the constructor of the derived class. This is because the base class does not know which permissions we want to use for the create, update and delete operations.
         CreatePolicyName = BookStorePermissions.Books.Create;
         UpdatePolicyName = BookStorePermissions.Books.Edit;
         DeletePolicyName = BookStorePermissions.Books.Delete;
     }
 
+    //rkr: this is something that is not implemented in the base class. Unlike Radzen components, the parent-child component relationship is not automatically established in this UI component, so we need to manually get the list of authors and set it to a field in the Books component. Then we can use this field to display the list of authors in the create and edit modals.
+    
     //GET AUTHORS ON INITIALIZATION
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync();
+        //rkr: notice the use of AppService to get the list of authors. This is because we specified IBookAppService as the app service for this component, so we can use it to call the methods defined in the IBookAppService interface. In this case, we are calling the GetAuthorLookupAsync method to get the list of authors.
+
+        //rkr: We are able to use app service methods directly on the client-side Blazor component. Dynamic HttpClient proxies are generated for all application services, allowing you to call them directly from your Blazor components. This eliminates the need for manually creating API controllers and client-side service classes, streamlining the development process and reducing boilerplate code.
         authorList = (await AppService.GetAuthorLookupAsync()).Items;
     }
 
